@@ -1,5 +1,5 @@
 import { computed, ref, type Ref } from 'vue';
-import type { Contacts, Limb, MoveRecord, Route } from '../../../shared/types';
+import type { Contacts, Limb, MoveAudio, MoveRecord, Route } from '../../../shared/types';
 import { evaluate } from '../lib/evaluate';
 import { settle } from '../lib/settle';
 
@@ -17,13 +17,15 @@ export function useActions(route: Ref<Route>, contacts: Ref<Contacts>, selected:
   function choose(id: string) {
     if (!result.value) target.value = id;
   }
-  function execute() {
+  /** audio 与本次动作同源：执行什么就记录什么，复盘可原样回放。 */
+  function execute(audio?: MoveAudio | null) {
     if (result.value || !preview.value) return null;
     const change = settle(route.value, contacts.value, energy.value, preview.value);
-    moves.value.push(change.record);
+    const record: MoveRecord = audio ? { ...change.record, audio } : change.record;
+    moves.value.push(record);
     result.value = change.result;
     target.value = null;
-    return change.record;
+    return record;
   }
   function reset() {
     target.value = null;

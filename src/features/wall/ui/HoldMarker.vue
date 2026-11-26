@@ -2,7 +2,7 @@
 import type { Hold } from '../../../shared/types';
 import { grip } from '../lib/holds';
 
-defineProps<{ hold: Hold; state: string; finish: boolean; locked: boolean }>();
+defineProps<{ hold: Hold; state: string; finish: boolean; locked: boolean; blind?: boolean; codeLabel?: string; lockedSound?: boolean }>();
 defineEmits<{ choose: [id: string] }>();
 
 const outlines = {
@@ -14,15 +14,16 @@ const outlines = {
 </script>
 
 <template>
-  <g :transform="'translate(' + hold.x + ' ' + hold.y + ')'" class="hold" :class="state" :data-hold="hold.id"
+  <g :transform="'translate(' + hold.x + ' ' + hold.y + ')'" class="hold" :class="[state, { blind: blind && !lockedSound, 'sound-locked': lockedSound }]" :data-hold="blind ? undefined : hold.id"
     :role="locked ? undefined : 'button'" :tabindex="locked ? undefined : 0"
-    :aria-label="'岩点 ' + hold.id + ' ' + grip[hold.kind].name + (finish ? ' 终点' : '')"
+    :aria-label="blind ? '候选岩点 ' + (finish ? '终点 ' : '') + grip[hold.kind].name : '岩点 ' + hold.id + ' ' + grip[hold.kind].name + (finish ? ' 终点' : '')"
     @click="!locked && $emit('choose', hold.id)" @keydown.enter.prevent="!locked && $emit('choose', hold.id)"
     @keydown.space.prevent="!locked && $emit('choose', hold.id)">
     <circle r="25" fill="transparent" />
-    <circle v-if="finish || state === 'target'" class="hold-ring" r="23" />
+    <circle v-if="(finish && !blind) || state === 'target'" class="hold-ring" r="23" />
     <path class="hold-shape" :transform="'rotate(' + hold.angle + ')'" :d="outlines[hold.kind]" />
-    <text y="4" class="hold-number">{{ hold.id }}</text>
-    <text v-if="finish" y="-28" class="hold-label">终点</text>
+    <text v-if="lockedSound" y="-19" class="sound-lock-mark">♪</text>
+    <text v-if="!blind" y="4" class="hold-number">{{ hold.id }}</text>
+    <text v-if="finish && !blind" y="-28" class="hold-label">终点</text>
   </g>
 </template>

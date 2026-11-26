@@ -48,10 +48,43 @@ export interface Preview {
   failure: Failure | null;
 }
 
+export interface SoundCode {
+  tone: number;
+  rhythm: number;
+  channel: number;
+}
+
+export interface AudioOption {
+  index: number;
+  holdId: string;
+  code: SoundCode;
+  /** 在本次候选中是否属于风险动作 */
+  risk: boolean;
+}
+
+export interface MoveAudio {
+  mode: 'blind';
+  /** true = 系统出题考核；false = 自己试听挑选 */
+  quiz: boolean;
+  paletteId: string;
+  limb: Limb;
+  contacts: Contacts;
+  /** 实际播放的题目音码；自选模式下即 chosen */
+  prompt: AudioOption;
+  /** 当时给出的全部候选，逐项可回听 */
+  options: AudioOption[];
+  chosen: AudioOption;
+  correct: boolean;
+  /** 是否经过二次确认才锁定 */
+  viaConfirm: boolean;
+  at: number;
+}
+
 export interface MoveRecord extends Preview {
   before: Contacts;
   energyBefore: number;
   energyAfter: number;
+  audio?: MoveAudio;
 }
 
 export interface Attempt {
